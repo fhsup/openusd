@@ -1027,7 +1027,15 @@ impl<'a> Parser<'a> {
                     .context("Unable to build clipSets listOp")?;
                 spec.add(FieldKey::ClipSets, sdf::Value::StringListOp(list_op));
             }
-            other => bail!("Unsupported prim metadata: {other}"),
+            _ => {
+                ensure!(
+                    list_op.is_none(),
+                    "unsupported prim metadata with list ops cannot be skipped"
+                );
+                let _ = self
+                    .parse_property_metadata_value()
+                    .context("Unable to skip unsupported prim metadata value")?;
+            }
         }
 
         Ok(())
